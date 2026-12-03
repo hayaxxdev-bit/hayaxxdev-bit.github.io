@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "deploy": "wrangler deploy",
+    "release": "wrangler deploy",
     "tail": "wrangler tail"
   },
   "keywords": [],
