@@ -9,3 +9,6 @@ routes = [
 
 [vars]
 CSP_MODE = "report-only"     # ubah ke "enforce" setelah laporan bersih
+
+[observability]
+enabled = true
