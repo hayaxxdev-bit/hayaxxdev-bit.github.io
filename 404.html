@@ -19,32 +19,17 @@
 
     <meta name="robots" content="noindex, follow" />
 
-    <link
-      rel="canonical"
-      href="https://hayaxxdev-bit.my.id/404.html"
-    />
+    <link rel="canonical" href="https://hayaxxdev-bit.my.id/404.html" />
 
     <!-- Favicon -->
-    <link
-      rel="icon"
-      href="/assets/icons/favicon.ico"
-      sizes="any"
-    />
+    <link rel="icon" href="/assets/icons/favicon.ico" sizes="any" />
 
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/assets/icons/favicon.svg"
-    />
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
 
     <!-- Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin
-    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <link
       rel="stylesheet"
@@ -53,6 +38,7 @@
 
     <!-- Main stylesheet -->
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles/pages/errors.css" />
 
     <!-- Theme initialization -->
     <script>
@@ -66,9 +52,7 @@
           if (savedTheme === "light" || savedTheme === "dark") {
             theme = savedTheme;
           } else {
-            theme = window.matchMedia(
-              "(prefers-color-scheme: dark)"
-            ).matches
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
               : "light";
           }
@@ -82,8 +66,7 @@
         var themeColor = document.getElementById("theme-color");
 
         if (themeColor) {
-          themeColor.content =
-            theme === "light" ? "#f0f8ff" : "#030208";
+          themeColor.content = theme === "light" ? "#f0f8ff" : "#030208";
         }
       })();
     </script>
@@ -273,10 +256,7 @@
           class="navbar__brand"
           aria-label="hayaxxdev-bit, kembali ke beranda"
         >
-          <span
-            class="navbar__logo navbar__logo--image"
-            aria-hidden="true"
-          >
+          <span class="navbar__logo navbar__logo--image" aria-hidden="true">
             <img
               class="navbar__logo-image is-active"
               src="/assets/images/logo/logo.png"
@@ -289,9 +269,7 @@
           <span class="navbar__brand-text">
             <span class="brand-main" lang="ja">楓の木</span>
 
-            <span class="brand-sub">
-              ✦ Digital Artisan
-            </span>
+            <span class="brand-sub"> ✦ Digital Artisan </span>
           </span>
 
           <span class="navbar__dot" aria-hidden="true"></span>
@@ -310,40 +288,29 @@
 
       <!-- Main -->
       <main class="main error-page__main" id="main">
-        <section
-          class="error-page__content"
-          aria-labelledby="error-title"
-        >
-          <span class="error-page__kicker">
-            // SYSTEM MESSAGE — 404
-          </span>
+        <section class="error-page__content" aria-labelledby="error-title">
+          <span class="error-page__kicker"> // SYSTEM MESSAGE — 404 </span>
 
-          <p class="error-page__code" aria-hidden="true">
-            404
-          </p>
+          <p class="error-page__code" aria-hidden="true">404</p>
 
           <h1 class="error-page__title" id="error-title">
             Halaman Tidak Ditemukan
           </h1>
 
           <p class="error-page__description">
-            Sepertinya kamu tersesat di luar jalur.
-            Halaman yang kamu cari mungkin telah dipindahkan,
-            dihapus, atau memang tidak pernah ada.
+            Sepertinya kamu tersesat di luar jalur. Halaman yang kamu cari
+            mungkin telah dipindahkan, dihapus, atau memang tidak pernah ada.
           </p>
 
+          <p class="error-reference">
+            <span class="error-reference__dot" aria-hidden="true"></span>
+            HTTP STATUS <span>400</span>
+          </p>
+          
           <div class="error-page__actions">
-            <a
-              class="btn btn--primary"
-              href="/"
-            >
-              Kembali ke Beranda
-            </a>
+            <a class="btn btn--primary" href="/"> Kembali ke Beranda </a>
 
-            <a
-              class="btn btn--ghost"
-              href="/maple/"
-            >
+            <a class="btn btn--ghost" href="/maple/">
               Jelajahi Maple's Vault
             </a>
           </div>

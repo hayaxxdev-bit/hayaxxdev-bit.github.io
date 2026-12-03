@@ -72,7 +72,7 @@ export async function fetchRepoStats(repos: readonly string[]): Promise<StatsMap
   if (cached) return cached;
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = window.setTimeout(() => { controller.abort(); }, TIMEOUT_MS);
 
   try {
     const response = await fetch(`${ENDPOINT}?repos=${encodeURIComponent(key)}`, {

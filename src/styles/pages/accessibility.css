@@ -160,3 +160,20 @@
 [data-theme="light"] .project-card__btn--primary:hover {
   color: var(--cta-color);
 }
+
+/* Seksi menerima fokus programatik dari SectionNavigation, tanpa cincin */
+[data-section]:focus {
+  outline: none;
+}
+
+/* Cadangan kalau chunk interactions gagal dimuat: tampilkan semua konten */
+.no-reveal [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Transisi tema lewat View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}

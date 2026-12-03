@@ -8,6 +8,8 @@
         sessionStorage.removeItem('warp');
       }
     } catch (error) {
+      console.warn('sessionStorage tidak tersedia', error);
+      
     }
   }
 

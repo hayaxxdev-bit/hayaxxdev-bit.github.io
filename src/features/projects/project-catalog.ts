@@ -101,7 +101,7 @@ const STRINGS: Record<'id' | 'en', UiStrings> = {
   },
 };
 
-const RELATIVE_UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
+const RELATIVE_UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
   ['year', 31_557_600_000],
   ['month', 2_629_800_000],
   ['week', 604_800_000],
@@ -194,7 +194,7 @@ function buildCard(
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.addEventListener('error', () => img.remove(), { once: true });
+    img.addEventListener('error', () => { img.remove(); }, { once: true });
     media.appendChild(img);
   }
 
@@ -282,7 +282,7 @@ function loadRepoStats(
 function buildFilterGroup<T extends string>(
   label: string,
   allLabel: string,
-  options: ReadonlyArray<{ value: T; label: string }>,
+  options: readonly { value: T; label: string }[],
   onSelect: (value: FilterValue<T>) => void,
 ): FilterGroup {
   const group = el('div', 'projects__filter-group');
@@ -291,7 +291,7 @@ function buildFilterGroup<T extends string>(
   group.appendChild(el('span', 'projects__filter-label', label));
 
   const buttons: HTMLButtonElement[] = [];
-  const entries: ReadonlyArray<{ value: FilterValue<T>; label: string }> = [
+  const entries: readonly { value: FilterValue<T>; label: string }[] = [
     { value: 'all', label: allLabel },
     ...options,
   ];
@@ -379,7 +379,7 @@ function renderCatalog(
   ui: UiStrings,
 ): () => void {
   /* Render semua kartu sekali (filter hanya toggle atribut hidden) */
-  const entries: Array<{ project: Project; card: HTMLElement }> = [];
+  const entries: { project: Project; card: HTMLElement }[] = [];
   const statsLists = new Map<string, HTMLUListElement>();
   const fragment = document.createDocumentFragment();
 
@@ -419,7 +419,7 @@ function renderCatalog(
   return (): void => {
     state.type = 'all';
     state.fandom = 'all';
-    filterGroups.forEach((group) => group.reset());
+    filterGroups.forEach((group) => { group.reset(); });
     applyFilter();
   };
 }

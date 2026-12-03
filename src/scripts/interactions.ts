@@ -7,29 +7,87 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
+/** Dikirim oleh project-catalog.ts setelah kartu dirender (juga saat coba lagi). */
+const CATALOG_RENDERED_EVENT = "catalog:rendered";
+const HOVERABLE_SELECTOR = "a, button, [data-tilt]";
+const MAX_TILT_DEGREES = 6;
+const TILT_PERSPECTIVE_PX = 900;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+function closestMatch(target: EventTarget | null, selector: string): Element | null {
+  return target instanceof Element ? target.closest(selector) : null;
+}
+
+/**
+ * Pelacak pointer bersama untuk efek tilt dan magnetic.
+ * - ukuran elemen dibaca sekali saat pointer masuk (bukan tiap gerakan,
+ *   dan sebelum transform mengubah hasil pengukuran)
+ * - satu rAF per frame, memakai koordinat terbaru
+ */
+function trackPointerOn(
+  element: HTMLElement,
+  onFrame: (clientX: number, clientY: number, bounds: DOMRect) => void,
+  onLeave: () => void,
+): void {
+  let frameId = 0;
+  let bounds: DOMRect | null = null;
+  let latestX = 0;
+  let latestY = 0;
+
+  element.addEventListener("pointerenter", () => {
+    bounds = element.getBoundingClientRect();
+  });
+
+  element.addEventListener(
+    "pointermove",
+    (event) => {
+      latestX = event.clientX;
+      latestY = event.clientY;
+
+      if (!bounds || frameId) return;
+
+      const measuredBounds = bounds;
+
+      frameId = requestAnimationFrame(() => {
+        frameId = 0;
+        onFrame(latestX, latestY, measuredBounds);
+      });
+    },
+    { passive: true },
+  );
+
+  element.addEventListener("pointerleave", () => {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    bounds = null;
+    onLeave();
+  });
+}
 
 /* ---------- 1. Reveal saat load + scroll ---------- */
 function initReveal(): void {
   const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
 
   if (reduceMotion || !("IntersectionObserver" in window)) {
-    items.forEach((el) => el.classList.add("is-visible"));
+    items.forEach((item) => { item.classList.add("is-visible"); });
     return;
   }
 
-  const io = new IntersectionObserver(
+  const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+
         entry.target.classList.add("is-visible");
-        io.unobserve(entry.target);
+        observer.unobserve(entry.target);
       });
     },
     { threshold: 0.1 },
   );
 
-  items.forEach((el) => io.observe(el));
+  items.forEach((item) => { observer.observe(item); });
 }
 
 /* ---------- 2. Kursor + spotlight ---------- */
@@ -39,42 +97,58 @@ function initPointerFx(): void {
   const dot = document.querySelector<HTMLElement>(".cursor--dot");
   const ring = document.querySelector<HTMLElement>(".cursor--ring");
   const spot = document.querySelector<HTMLElement>(".bg-spotlight");
+
+  // Catatan: ketiga elemen wajib ada. Kalau .cursor--dot / .cursor--ring tidak
+  // dibuat di HTML maupun oleh skrip lain, spotlight juga tidak pernah aktif.
   if (!dot || !ring || !spot) return;
 
-  let tx = 0, ty = 0; // target (posisi mouse)
-  let rx = 0, ry = 0; // ring
-  let sx = 0, sy = 0; // spotlight
+  let targetX = 0;
+  let targetY = 0;
+  let ringX = 0;
+  let ringY = 0;
+  let spotX = 0;
+  let spotY = 0;
   let running = false;
 
   const tick = (): void => {
-    rx += (tx - rx) * 0.4;
-    ry += (ty - ry) * 0.4;
-    sx += (tx - sx) * 0.22;
-    sy += (ty - sy) * 0.22;
+    ringX += (targetX - ringX) * 0.4;
+    ringY += (targetY - ringY) * 0.4;
+    spotX += (targetX - spotX) * 0.22;
+    spotY += (targetY - spotY) * 0.22;
 
-    dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    spot.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+    dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+    spot.style.transform = `translate3d(${spotX}px, ${spotY}px, 0)`;
 
-    if (Math.abs(tx - sx) + Math.abs(ty - sy) + Math.abs(tx - rx) < 0.5) {
+    const remainingDistance =
+      Math.abs(targetX - spotX) +
+      Math.abs(targetY - spotY) +
+      Math.abs(targetX - ringX) +
+      Math.abs(targetY - ringY);
+
+    if (remainingDistance < 0.5) {
       running = false;
       return;
     }
+
     requestAnimationFrame(tick);
   };
 
   window.addEventListener(
     "pointermove",
-    (e) => {
-      if (e.pointerType !== "mouse") return;
+    (event) => {
+      if (event.pointerType !== "mouse") return;
+
       if (!document.body.classList.contains("has-pointer")) {
         // posisi awal langsung di kursor, tanpa meluncur dari pojok
-        rx = sx = tx = e.clientX;
-        ry = sy = ty = e.clientY;
+        ringX = spotX = targetX = event.clientX;
+        ringY = spotY = targetY = event.clientY;
         document.body.classList.add("has-pointer");
       }
-      tx = e.clientX;
-      ty = e.clientY;
+
+      targetX = event.clientX;
+      targetY = event.clientY;
+
       if (!running) {
         running = true;
         requestAnimationFrame(tick);
@@ -83,113 +157,118 @@ function initPointerFx(): void {
     { passive: true },
   );
 
-  document.documentElement.addEventListener("pointerleave", () => document.body.classList.remove("has-pointer"));
-  document.addEventListener("pointerdown", () => document.body.classList.add("cursor-down"));
-  document.addEventListener("pointerup", () => document.body.classList.remove("cursor-down"));
-
-  const hoverables = "a, button, [data-tilt]";
-  document.addEventListener("pointerover", (e) => {
-    if ((e.target as HTMLElement).closest(hoverables)) document.body.classList.add("cursor-hover");
+  document.documentElement.addEventListener("pointerleave", () => {
+    document.body.classList.remove("has-pointer");
   });
-  document.addEventListener("pointerout", (e) => {
-    if ((e.target as HTMLElement).closest(hoverables)) document.body.classList.remove("cursor-hover");
+  document.addEventListener("pointerdown", () => { document.body.classList.add("cursor-down"); });
+  document.addEventListener("pointerup", () => { document.body.classList.remove("cursor-down"); });
+
+  document.addEventListener("pointerover", (event) => {
+    if (closestMatch(event.target, HOVERABLE_SELECTOR)) {
+      document.body.classList.add("cursor-hover");
+    }
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (closestMatch(event.target, HOVERABLE_SELECTOR)) {
+      document.body.classList.remove("cursor-hover");
+    }
   });
 }
 
-/* ---------- 3. Tombol magnetik (rAF-batched) ---------- */
+/* ---------- 3. Tombol magnetik ---------- */
 function initMagnetic(): void {
   if (!finePointer || reduceMotion) return;
 
-  document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
-    let raf = 0;
-    let rect: DOMRect | null = null;
+  document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((element) => {
+    trackPointerOn(
+      element,
+      (clientX, clientY, bounds) => {
+        const offsetX = clientX - (bounds.left + bounds.width / 2);
+        const offsetY = clientY - (bounds.top + bounds.height / 2);
 
-    el.addEventListener("pointerenter", () => {
-      rect = el.getBoundingClientRect(); // diukur sekali, bukan tiap gerakan
-    });
-
-    el.addEventListener("pointermove", (e) => {
-      if (!rect || raf) return;
-      const r = rect;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        el.style.transform = `translate3d(${dx * 0.25}px, ${dy * 0.25}px, 0)`;
-      });
-    });
-
-    el.addEventListener("pointerleave", () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      rect = null;
-      el.style.transform = "";
-    });
+        element.style.transform = `translate3d(${offsetX * 0.25}px, ${offsetY * 0.25}px, 0)`;
+      },
+      () => {
+        element.style.transform = "";
+      },
+    );
   });
 }
 
-/* ---------- 4. Kartu: tilt + glow (rAF-batched) ---------- */
-function initTilt(): void {
-  if (!finePointer) return;
-  const maxTilt = 6;
+/* ---------- 4. Kartu: tilt + glow ---------- */
+const boundTiltCards = new WeakSet<HTMLElement>();
 
+function bindTiltCards(): void {
   document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((card) => {
-    let raf = 0;
-    let rect: DOMRect | null = null;
+    if (boundTiltCards.has(card)) return;
+    boundTiltCards.add(card);
 
-    card.addEventListener("pointerenter", () => {
-      rect = card.getBoundingClientRect();
-    });
+    trackPointerOn(
+      card,
+      (clientX, clientY, bounds) => {
+        const x = clamp((clientX - bounds.left) / bounds.width, 0, 1);
+        const y = clamp((clientY - bounds.top) / bounds.height, 0, 1);
 
-    card.addEventListener("pointermove", (e) => {
-      if (!rect || raf) return;
-      const r = rect;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const x = clamp((e.clientX - r.left) / r.width, 0, 1);
-        const y = clamp((e.clientY - r.top) / r.height, 0, 1);
         card.style.setProperty("--px", `${x * 100}%`);
         card.style.setProperty("--py", `${y * 100}%`);
-        if (!reduceMotion) {
-          card.style.transform = `rotateX(${(0.5 - y) * 2 * maxTilt}deg) rotateY(${(x - 0.5) * 2 * maxTilt}deg)`;
-        }
-      });
-    });
 
-    card.addEventListener("pointerleave", () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      rect = null;
-      card.style.transform = "";
-    });
+        if (reduceMotion) return;
+
+        const rotateX = (0.5 - y) * 2 * MAX_TILT_DEGREES;
+        const rotateY = (x - 0.5) * 2 * MAX_TILT_DEGREES;
+
+        // perspective() wajib agar rotasi terlihat 3D, bukan sekadar miring datar
+        card.style.transform = `perspective(${TILT_PERSPECTIVE_PX}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      },
+      () => {
+        card.style.transform = "";
+      },
+    );
   });
+}
+
+function initTilt(): void {
+  if (!finePointer) return;
+
+  bindTiltCards();
+
+  // Kartu Karya dirender ulang oleh project-catalog (misalnya setelah coba lagi)
+  document.addEventListener(CATALOG_RENDERED_EVENT, bindTiltCards);
 }
 
 /* ---------- 5. Ripple ---------- */
 function initRipple(): void {
-  document.querySelectorAll<HTMLElement>("[data-ripple]").forEach((el) => {
-    el.addEventListener("pointerdown", (e) => {
-      const r = el.getBoundingClientRect();
-      const span = document.createElement("span");
-      span.className = "ripple";
-      span.style.left = `${e.clientX - r.left}px`;
-      span.style.top = `${e.clientY - r.top}px`;
-      el.appendChild(span);
-      span.addEventListener("animationend", () => span.remove(), { once: true });
+  if (reduceMotion) return;
+
+  document.querySelectorAll<HTMLElement>("[data-ripple]").forEach((element) => {
+    element.addEventListener("pointerdown", (event) => {
+      const bounds = element.getBoundingClientRect();
+      const ripple = document.createElement("span");
+
+      ripple.className = "ripple";
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+
+      element.appendChild(ripple);
+      ripple.addEventListener("animationend", () => { ripple.remove(); }, { once: true });
     });
   });
 }
 
-/* ---------- 6. Navbar ---------- */
-
 /* ---------- Init ---------- */
+let hasInitialized = false;
+
 export function initInteractions(): void {
+  if (hasInitialized) return;
+  hasInitialized = true;
+
   initReveal();
   initPointerFx();
   initMagnetic();
   initTilt();
   initRipple();
-  requestAnimationFrame(() => document.body.classList.add("is-loaded"));
+
+  requestAnimationFrame(() => { document.body.classList.add("is-loaded"); });
 }
 
 if (document.readyState === "loading") {

@@ -171,3 +171,9 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+
+/* Filter menyembunyikan kartu lewat atribut hidden; jangan sampai
+   display dari .card / .project-card mengalahkannya */
+.project-card[hidden] {
+  display: none;
+}

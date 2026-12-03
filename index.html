@@ -10,45 +10,7 @@
     <meta name="theme-color" id="theme-color" content="#030208" />
 
     <script src="%BASE_URL%warp-boot.js"></script>
-    <script>
-      // Tentukan tema sebelum halaman dirender agar tidak terjadi kedipan.
-      (function () {
-        var root = document.documentElement;
-        var theme = "dark";
-
-        function getSystemTheme() {
-          try {
-            return window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          } catch (error) {
-            return "dark";
-          }
-        }
-
-        try {
-          var savedTheme = localStorage.getItem("theme");
-
-          if (savedTheme === "light" || savedTheme === "dark") {
-            theme = savedTheme;
-          } else {
-            theme = getSystemTheme();
-          }
-        } catch (error) {
-          theme = getSystemTheme();
-        }
-
-        root.dataset.theme = theme;
-        root.style.colorScheme = theme;
-
-        var themeColor = document.getElementById("theme-color");
-
-        if (themeColor) {
-          themeColor.content = theme === "light" ? "#f0f8ff" : "#030208";
-        }
-      })();
-    </script>
-
+    <script src="%BASE_URL%theme-boot.js"></script>
     <!-- ========== SEO ========== -->
     <title>hayaxxdev-bit | Fullstack &amp; Game Developer</title>
     <meta

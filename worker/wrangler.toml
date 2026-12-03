@@ -1,0 +1,11 @@
+name = "hayaxxdev-edge"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false          # tidak ada URL *.workers.dev yang terbuka
+
+routes = [
+  { pattern = "hayaxxdev-bit.my.id/*", zone_name = "hayaxxdev-bit.my.id" },
+]
+
+[vars]
+CSP_MODE = "report-only"     # ubah ke "enforce" setelah laporan bersih

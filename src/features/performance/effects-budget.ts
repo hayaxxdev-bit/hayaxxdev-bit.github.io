@@ -48,7 +48,7 @@ function watchFramerate(onSlow: () => void): void {
   function measure(timestamp: number): void {
     if (isAborted) return;
 
-    if (startTime === null) startTime = timestamp;
+    startTime ??= timestamp;
     frameCount += 1;
 
     const elapsedMs = timestamp - startTime;
@@ -69,7 +69,7 @@ function watchFramerate(onSlow: () => void): void {
 
 export function initEffectsBudget(): void {
   const root = document.documentElement;
-  const enableLiteEffects = (): void => root.classList.add(LITE_CLASS);
+  const enableLiteEffects = (): void => { root.classList.add(LITE_CLASS); };
 
   if (hasWeakDeviceHints()) {
     enableLiteEffects();

@@ -3,25 +3,22 @@ import { defineConfig, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 
-/* =========================================================
-   PATH UTILITIES
-========================================================= */
+/* PATH UTILITIES*/
 
 const fromRoot = (path: string): string =>
   fileURLToPath(new URL(path, import.meta.url));
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
-/* =========================================================
-   ENVIRONMENT
-========================================================= */
+/* ENVIRONMENT*/
 
 const repository = process.env.GITHUB_REPOSITORY;
 const isGithubActions = process.env.GITHUB_ACTIONS === "true";
 
 const repositoryName = repository?.split("/")[1];
 
-const isUserOrOrganizationSite = repository?.endsWith(".github.io") ?? false;
+const isUserOrOrganizationSite =
+  repository?.endsWith(".github.io") ?? false;
 
 /**
  * Deployment base:
@@ -40,29 +37,13 @@ const isUserOrOrganizationSite = repository?.endsWith(".github.io") ?? false;
  */
 
 const base =
-  isGithubActions && repositoryName && !isUserOrOrganizationSite
+  isGithubActions &&
+  repositoryName &&
+  !isUserOrOrganizationSite
     ? `/${repositoryName}/`
     : "/";
 
-/* =========================================================
-   MANIFEST GENERATOR
-========================================================= */
-
-/**
- * Generate site.webmanifest dynamically.
- *
- * Source:
- *   src/manifest.webmanifest
- *
- * Output:
- *   dist/site.webmanifest
- *
- * Replace:
- *   __BASE_URL__
- *
- * With:
- *   Vite base configuration.
- */
+/* MANIFEST GENERATOR*/
 
 function manifestPlugin(): Plugin {
   return {
@@ -72,7 +53,6 @@ function manifestPlugin(): Plugin {
 
     async generateBundle() {
       const manifestPath = fromRoot("./src/manifest.webmanifest");
-
       const manifest = await readFile(manifestPath, "utf-8");
 
       const generatedManifest = manifest.replaceAll("__BASE_URL__", base);
@@ -86,59 +66,40 @@ function manifestPlugin(): Plugin {
   };
 }
 
-/* =========================================================
-   VITE CONFIGURATION
-========================================================= */
+/* VITE CONFIGURATION*/
 
 export default defineConfig({
-  /* ---------- Project Root ---------- */
-
   root: rootDir,
-
-  /* ---------- Deployment Base ---------- */
-
   base,
 
-  /* ---------- Plugins ---------- */
-
   plugins: [manifestPlugin()],
-
-  /* ---------- Development Server ---------- */
 
   server: {
     host: true,
     port: 5173,
-    allowedHosts: ["buffer-absentee-regalia.ngrok-free.dev"],
+    allowedHosts: true,
     strictPort: true,
     open: true,
   },
 
-  /* ---------- Production Build ---------- */
-
   build: {
     target: "es2022",
-
     sourcemap: false,
-
     outDir: "dist",
-
     emptyOutDir: true,
-
     manifest: true,
-
     cssMinify: true,
-
     cssCodeSplit: true,
-
     reportCompressedSize: false,
-
-    /* ---------- Rolldown Configuration ---------- */
 
     rolldownOptions: {
       input: {
         main: fromRoot("./index.html"),
-        notFound: fromRoot("./404.html"),
-        serverError: fromRoot("./500.html"),
+        "404": fromRoot("./404.html"),
+        "500": fromRoot("./500.html"),
+
+        // maple: fromRoot("./maple/index.html"),
+        // palette: fromRoot("./public/html/pallet_color.html"),
       },
 
       output: {

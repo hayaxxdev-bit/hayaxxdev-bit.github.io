@@ -10,13 +10,14 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc -b",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "ensure-data": "tsx scripts/ensure-data.ts",
+    "sync": "tsx scripts/sync-projects.ts",
+    "dev": "pnpm ensure-data && vite",
+    "typecheck": "pnpm ensure-data && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "eslint .",
+    "test": "pnpm ensure-data && vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "build": "pnpm ensure-data && vite build"
   },
   "keywords": [
     "hayaxxdev-bit",
@@ -28,11 +29,21 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "jsdom": "^31.0.0",
-    "typescript": "^7.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "typescript-eslint": "^8.74.0",
+    "zod": "^4.6.7"
   }
 }

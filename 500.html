@@ -53,6 +53,7 @@
 
     <!-- Main stylesheet -->
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles//pages/errors.css" />
 
     <!-- Theme initialization -->
     <script>
@@ -330,6 +331,14 @@
             Sepertinya kamu tersesat di luar jalur.
             Halaman yang kamu cari mungkin telah dipindahkan,
             dihapus, atau memang tidak pernah ada.
+          </p>
+
+          <p class="error-reference">
+            <span class="error-reference__dot" aria-hidden="true"></span>
+            HTTP STATUS <span>500</span>
+          </p>
+          <p class="error-footnote">
+            Request ID: ::vercel:REQUEST_ID:: · Error: ::vercel:ERROR_CODE::
           </p>
 
           <div class="error-page__actions">
