@@ -6,11 +6,6 @@
   "description": "Aku tidak mau ada bug di kode ku jadi aku max kan kode ku",
   "main": "index.js",
   "packageManager": "pnpm@12.3.4",
-  "pnpm": {
-    "overrides": {
-      "ws": ">=8.23.0"
-    }
-  },
   "engines": {
     "node": ">=24 <25"
   },

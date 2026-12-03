@@ -1,5 +1,9 @@
 packages:
+  - .
   - worker
+
+overrides:
+  ws: ">=8.23.0"
 allowBuilds:
   esbuild: true
   workerd: true

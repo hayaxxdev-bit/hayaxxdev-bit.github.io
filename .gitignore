@@ -3,7 +3,8 @@ node_modules/
 .markdown-collab
 # Build output
 dist/
-
+worker/.wrangler/
+worker/.dev.vars
 # Testing
 coverage/
 
